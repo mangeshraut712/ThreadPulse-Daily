@@ -66,6 +66,7 @@ export function clueContainsAnswer(clue: string, answer: string): boolean {
   const answerWords = answer.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   if (answerWords.length === 0) return false;
   const clueWords = clue.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (answerWords.length > 1 && clueWords.includes(answerWords.join(""))) return true;
   for (let index = 0; index <= clueWords.length - answerWords.length; index += 1) {
     const matches = answerWords.every((word, offset) => clueWords[index + offset] === word);
     if (matches) return true;
