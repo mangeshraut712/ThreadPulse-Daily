@@ -114,4 +114,25 @@ describe("GameBoard", () => {
     await user.click(screen.getByRole("button", { name: "Upvote clue by neighbor" }));
     expect(onClueVote).toHaveBeenCalledWith("clue-1", "up");
   });
+
+  it("keeps a clue in the field when submission is rejected", async () => {
+    const user = userEvent.setup();
+    const onClueSubmit = vi.fn().mockResolvedValue(false);
+    render(
+      <GameBoard
+        gameState={gameState()}
+        onGuessSubmit={vi.fn()}
+        onHintUnlock={vi.fn()}
+        onClueSubmit={onClueSubmit}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Contribute a clue" }));
+    const clue = "the answer is karma today";
+    await user.type(screen.getByLabelText("Community clue"), clue);
+    await user.click(screen.getByRole("button", { name: "Submit clue" }));
+
+    expect(onClueSubmit).toHaveBeenCalledWith(clue);
+    expect(screen.getByLabelText("Community clue")).toHaveValue(clue);
+  });
 });
