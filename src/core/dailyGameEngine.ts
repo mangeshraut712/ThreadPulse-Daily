@@ -2,7 +2,7 @@ import { puzzleBank } from "../data/puzzleBank";
 import { CommunityClue, Puzzle } from "../types";
 import { clueContainsAnswer, normalizeGuess, sanitizePlainText } from "./safety";
 
-const BLOCKED_CLUE_PATTERN = /(?:https?:\/\/|javascript:|data:|discord\.gg|t\.me\/)/i;
+const BLOCKED_CLUE_PATTERN = /(?:https?:\/\/|\bjavascript:|\bdata:[a-z]+\/[a-z0-9.+-]+|discord\.gg|t\.me\/)/i;
 
 export interface DailyResult {
     dayKey: string;
