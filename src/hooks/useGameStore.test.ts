@@ -58,6 +58,16 @@ describe("useGameStore", () => {
     expect(useGameStore.getState().currentGame?.playerState.streak).toBe(2);
   });
 
+  it("does not apply a time penalty before six full seconds have elapsed", async () => {
+    await useGameStore.getState().refreshGame();
+    const answer = useGameStore.getState().currentGame?.puzzle.answer ?? "";
+    vi.setSystemTime(new Date("2026-10-23T15:00:05.600Z"));
+    await useGameStore.getState().submitGuess(answer);
+
+    expect(useGameStore.getState().currentGame?.playerState.completed).toBe(true);
+    expect(useGameStore.getState().currentGame?.playerState.score).toBe(100);
+  });
+
   it("does not display a streak that was already broken", async () => {
     writeStreak(localStorage, { lastSolvedDay: "2026-10-01", streakDays: 12 });
     await useGameStore.getState().refreshGame();
