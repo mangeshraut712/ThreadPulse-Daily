@@ -6,8 +6,8 @@
  */
 
 import fs from 'fs';
-
-console.log("🚀 Starting 5-Example Simulation Test\n");
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // ─── Inline game logic (mirrors dailyGameEngine.ts) ─────────────
 function toUtcDayKey(inputDate = new Date()) {
@@ -45,12 +45,16 @@ const puzzleBank = puzzleMatches.map(m => ({
     hints: [], subredditTags: []
 }));
 
+export function hintsFromPuzzleSource(source, puzzleId) {
+    const puzzleBlock = source.split(`id: "${puzzleId}"`)[1]?.split('}')[0] || '';
+    const hintBlock = puzzleBlock.match(/hints:\s*\[([\s\S]*?)\]/);
+    if (!hintBlock) return [];
+    return [...hintBlock[1].matchAll(/"([^"]*)"/g)].map((match) => match[1]);
+}
+
 // Also extract hints for each puzzle
 for (let i = 0; i < puzzleBank.length; i++) {
-    const puzzleBlock = puzzleBankSrc.split(`id: "${puzzleBank[i].id}"`)[1]?.split('}')[0] || '';
-    const hintMatches = [...puzzleBlock.matchAll(/"([^"]{10,})"/g)];
-    // Skip answer, category, title — hints are after the 3rd match
-    puzzleBank[i].hints = hintMatches.slice(3).map(h => h[1]).filter(h => h.length > 15);
+    puzzleBank[i].hints = hintsFromPuzzleSource(puzzleBankSrc, puzzleBank[i].id);
 }
 
 function pickDailyPuzzle(inputDate = new Date()) {
@@ -89,6 +93,9 @@ function validateCommunityClue(text, options = {}) {
     return { valid: true, reason: "ok" };
 }
 
+function runSimulation() {
+console.log("🚀 Starting 5-Example Simulation Test\n");
+
 // ─── Simulation ─────────────────────────────────────────────────
 
 console.log(`📦 Loaded ${puzzleBank.length} puzzles from puzzleBank.ts\n`);
@@ -114,16 +121,22 @@ console.log("\n");
 // --- Example 2: Hint Unlock ---
 console.log("2️⃣  Example 2: Hint Unlock");
 try {
-    const initialCount = Math.min(puzzleBank[0].hints.length, 1);
+    const parsedHints = puzzleBank[0].hints;
+    if (parsedHints.length < 3) {
+        throw new Error(`Expected 3 hints for ${puzzleBank[0].id}, parsed ${parsedHints.length}`);
+    }
+    const initialCount = 1;
     playerState.hintsUnlocked = 2;
-    const newCount = Math.min(puzzleBank[0].hints.length, 2);
+    const newCount = Math.min(parsedHints.length, playerState.hintsUnlocked);
     console.log(`   ✅ Initial hints: ${initialCount}`);
     console.log(`   ✅ After unlock: ${newCount}`);
-    if (newCount >= initialCount) {
-        console.log(`   ✅ Hint unlock system works correctly`);
+    if (newCount !== initialCount + 1) {
+        throw new Error(`Unlock did not reveal another hint (${initialCount} -> ${newCount})`);
     }
+    console.log(`   ✅ Hint unlock system works correctly`);
 } catch (e) {
     console.error("   ❌ Hint error:", e.message);
+    process.exit(1);
 }
 console.log("\n");
 
@@ -172,4 +185,10 @@ if (!invalidResult.valid) {
 console.log("\n");
 
 console.log("🎉 All 5 Examples Simulated Successfully!");
-process.exit(0);
+}
+
+const entry = process.argv[1];
+if (!process.env.VITEST && entry && path.resolve(entry) === fileURLToPath(import.meta.url)) {
+    runSimulation();
+    process.exit(0);
+}
