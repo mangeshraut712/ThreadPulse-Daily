@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { puzzleBank } from "../data/puzzleBank";
 import {
@@ -68,6 +69,18 @@ describe("guesses and scores", () => {
     expect(computeScore({ correct: true, hintsUsed: 1, timeSeconds: 0, streakDays: 3 })).toBe(101);
     expect(computeScore({ correct: true, hintsUsed: 1, timeSeconds: 0, streakDays: 80 })).toBe(125);
     expect(computeScore({ correct: true, hintsUsed: 100, timeSeconds: Number.NaN, streakDays: Number.NaN })).toBe(5);
+  });
+
+  it("matches the integer scoring formula documented for the engine", () => {
+    const doc = readFileSync("docs/ARCHITECTURE.md", "utf8");
+    const formula = doc.slice(doc.indexOf("## Scoring Formula"), doc.indexOf("## Daily Puzzle Selection"));
+    expect(formula).toMatch(/floor\(timeSeconds \/ 6\)/);
+    expect(formula).toMatch(/floor\(streakDays \/ 2\)/);
+    expect(formula).not.toMatch(/timePenalty \/ 6/);
+    expect(formula).not.toMatch(/streakBonus \/ 2/);
+
+    expect(computeScore({ correct: true, hintsUsed: 1, timeSeconds: 0, streakDays: 3 })).toBe(101);
+    expect(computeScore({ correct: true, hintsUsed: 1, timeSeconds: 0, streakDays: 80 })).toBe(125);
   });
 });
 
