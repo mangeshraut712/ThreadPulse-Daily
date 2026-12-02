@@ -47,10 +47,12 @@ export function ResultModal({ gameState, onClose, onShare }: ResultModalProps) {
       if (items.length === 0) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement;
+      const focusInside = active instanceof HTMLElement && dialog.contains(active) && active !== dialog;
+      if (event.shiftKey && (active === first || !focusInside)) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && (active === last || !focusInside)) {
         event.preventDefault();
         first.focus();
       }
