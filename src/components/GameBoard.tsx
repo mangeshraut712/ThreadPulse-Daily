@@ -40,7 +40,13 @@ function HintList({
             ) : (
               <>
                 <span className="hint-number" aria-hidden="true">{index + 1}</span>
-                <span className="hint-text">{isVisible ? hint : "Unlock the previous hint first"}</span>
+                <span className="hint-text">
+                  {isVisible
+                    ? hint
+                    : index > unlocked
+                      ? "Unlock the previous hint first"
+                      : "Hint locked"}
+                </span>
               </>
             )}
           </li>
