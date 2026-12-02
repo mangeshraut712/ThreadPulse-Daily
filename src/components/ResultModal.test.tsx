@@ -56,4 +56,19 @@ describe("ResultModal", () => {
     );
     open.mockRestore();
   });
+
+  it("keeps Shift+Tab inside the dialog when it opens", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Behind the dialog</button>
+        <ResultModal gameState={gameState} onClose={vi.fn()} onShare={vi.fn()} />
+      </>
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Brilliant!" });
+    expect(dialog).toHaveFocus();
+    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
 });
