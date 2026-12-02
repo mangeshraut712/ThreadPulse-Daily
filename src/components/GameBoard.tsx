@@ -9,7 +9,7 @@ interface GameBoardProps {
   gameState: DailyGameState;
   onGuessSubmit: (guess: string) => void;
   onHintUnlock: () => void;
-  onClueSubmit: (clue: string) => void;
+  onClueSubmit: (clue: string) => boolean | Promise<boolean | void> | void;
   onClueVote?: (clueId: string, direction: "up" | "down") => void;
   onGameMakerAnimation?: (type: AnimationType) => void;
 }
@@ -232,15 +232,21 @@ function ClueList({
   );
 }
 
-function ClueComposer({ onClueSubmit }: { onClueSubmit: (clue: string) => void }) {
+function ClueComposer({
+  onClueSubmit,
+}: {
+  onClueSubmit: (clue: string) => boolean | Promise<boolean | void> | void;
+}) {
   const [clueInput, setClueInput] = useState("");
   const [showClueSection, setShowClueSection] = useState(false);
   const clueHintId = useId();
 
-  const handleClueSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleClueSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (clueInput.trim().length < 8) return;
-    onClueSubmit(clueInput.trim());
+    const text = clueInput.trim();
+    if (text.length < 8) return;
+    const accepted = await onClueSubmit(text);
+    if (accepted === false) return;
     setClueInput("");
   };
 
