@@ -3,7 +3,8 @@ export const MIN_CLUE_LENGTH = 8;
 export const MAX_CLUE_LENGTH = 180;
 export const MAX_GUESS_LENGTH = 32;
 
-const BLOCKED_CLUE = /(?:https?:\/\/|javascript:|data:|discord\.gg|t\.me\/)/i;
+// A "data:" URI needs a media type; prose such as "check the data: it spiked" is fine.
+export const BLOCKED_CLUE = /(?:https?:\/\/|\bjavascript:|\bdata:[a-z]+\/[a-z0-9.+-]+|discord\.gg|t\.me\/)/i;
 
 export interface ClueValidation {
   valid: boolean;

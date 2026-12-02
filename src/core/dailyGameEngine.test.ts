@@ -76,6 +76,13 @@ describe("community clues", () => {
     expect(validateCommunityClue("Check the data: upvotes spike at noon").valid).toBe(true);
     expect(validateCommunityClue("metadata: updated daily by mods").valid).toBe(true);
     expect(validateCommunityClue("see data:image/png;base64,AAAA here").valid).toBe(false);
+  });
+
+  it("uses the same rule for the host-side validateClueText so accepted clues are not dropped on submit", () => {
+    expect(validateClueText("Check the data: upvotes spike at noon").valid).toBe(true);
+    expect(validateClueText("metadata: updated daily by mods").valid).toBe(true);
+    expect(validateClueText("see data:image/png;base64,AAAA here").valid).toBe(false);
+    expect(validateClueText("javascript:alert(1) is not a clue").valid).toBe(false);
     expect(validateCommunityClue("click javascript:alert(1) now").valid).toBe(false);
   });
 
