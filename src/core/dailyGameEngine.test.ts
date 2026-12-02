@@ -83,6 +83,8 @@ describe("community clues", () => {
     expect(validateClueText("metadata: updated daily by mods").valid).toBe(true);
     expect(validateClueText("see data:image/png;base64,AAAA here").valid).toBe(false);
     expect(validateClueText("javascript:alert(1) is not a clue").valid).toBe(false);
+    expect(validateClueText("see data:,Hello%20World here").valid).toBe(false);
+    expect(validateClueText("see data:;base64,SGVsbG8= here").valid).toBe(false);
     expect(validateCommunityClue("click javascript:alert(1) now").valid).toBe(false);
   });
 
