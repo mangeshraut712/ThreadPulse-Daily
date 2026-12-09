@@ -58,6 +58,20 @@ describe("useGameStore", () => {
     expect(useGameStore.getState().currentGame?.playerState.streak).toBe(2);
   });
 
+  it.each([
+    [5_999, 100],
+    [6_000, 99],
+    [11_999, 99],
+    [12_000, 98],
+  ])("scores a solve after %i ms as %i points", async (elapsedMs, expectedScore) => {
+    await useGameStore.getState().refreshGame();
+    const answer = useGameStore.getState().currentGame?.puzzle.answer ?? "";
+    vi.setSystemTime(new Date(Date.now() + elapsedMs));
+
+    expect(await useGameStore.getState().submitGuess(answer)).toBe(true);
+    expect(useGameStore.getState().currentGame?.playerState.score).toBe(expectedScore);
+  });
+
   it("does not display a streak that was already broken", async () => {
     writeStreak(localStorage, { lastSolvedDay: "2026-10-01", streakDays: 12 });
     await useGameStore.getState().refreshGame();
