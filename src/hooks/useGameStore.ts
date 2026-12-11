@@ -92,11 +92,13 @@ function commitSolvedStreak(dayKey: string): number {
   const storage = browserStorage();
   if (!storage) return 1;
   const saved = readStreak(storage);
-  const next = nextStreakRecord(saved, dayKey);
+  const today = toUtcDayKey();
   // A round left open across UTC midnight can finish after a newer tab solved.
-  if (!saved.lastSolvedDay || saved.lastSolvedDay <= dayKey || dayKey === toUtcDayKey()) {
-    writeStreak(storage, next);
+  if (saved.lastSolvedDay && saved.lastSolvedDay > dayKey && dayKey !== today) {
+    return activeStreakDays(saved, today);
   }
+  const next = nextStreakRecord(saved, dayKey);
+  writeStreak(storage, next);
   return next.streakDays;
 }
 

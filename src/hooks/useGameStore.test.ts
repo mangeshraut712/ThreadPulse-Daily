@@ -18,12 +18,13 @@ describe("useGameStore", () => {
     await useGameStore.getState().refreshGame();
     const answer = useGameStore.getState().currentGame?.puzzle.answer ?? "";
     vi.setSystemTime(new Date("2026-10-24T01:00:00Z"));
-    const newer = { lastSolvedDay: "2026-10-24", streakDays: 1 };
+    const newer = { lastSolvedDay: "2026-10-24", streakDays: 5 };
     writeStreak(localStorage, newer);
 
     await useGameStore.getState().submitGuess(answer);
 
     expect(useGameStore.getState().currentGame?.playerState.completed).toBe(true);
+    expect(useGameStore.getState().currentGame?.playerState.streak).toBe(5);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.streak) ?? "null")).toEqual(newer);
   });
 
