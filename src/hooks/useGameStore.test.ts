@@ -25,6 +25,8 @@ describe("useGameStore", () => {
 
     expect(useGameStore.getState().currentGame?.playerState.completed).toBe(true);
     expect(useGameStore.getState().currentGame?.playerState.streak).toBe(5);
+    // The time penalty is capped at 35 and the five-day streak adds two points.
+    expect(useGameStore.getState().currentGame?.playerState.score).toBe(67);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.streak) ?? "null")).toEqual(newer);
   });
 

@@ -10,7 +10,6 @@ import {
   activeStreakDays,
   applyVote,
   browserStorage,
-  emptyStreak,
   nextStreakRecord,
   readClues,
   readProgress,
@@ -151,7 +150,6 @@ export const useGameStore = create<GameStoreResult>((set, get) => ({
 
     let applied = false;
     let solved = false;
-    let dayKey = "";
 
     set((state) => {
       const game = state.currentGame;
@@ -173,10 +171,7 @@ export const useGameStore = create<GameStoreResult>((set, get) => ({
       const elapsed = Number.isNaN(startedAt.getTime())
         ? 0
         : Math.max(0, Math.round((Date.now() - startedAt.getTime()) / 1000));
-      const storage = browserStorage();
-      const streakDays = evaluation.correct
-        ? nextStreakRecord(storage ? readStreak(storage) : emptyStreak(), game.dayKey).streakDays
-        : game.playerState.streak;
+      const streakDays = evaluation.correct ? commitSolvedStreak(game.dayKey) : game.playerState.streak;
       const nextScore = computeScore({
         correct: evaluation.correct,
         hintsUsed: game.playerState.hintsUnlocked,
@@ -195,7 +190,6 @@ export const useGameStore = create<GameStoreResult>((set, get) => ({
       const guessesLeft = MAX_GUESSES - guesses.length;
       applied = true;
       solved = evaluation.correct;
-      dayKey = game.dayKey;
 
       return {
         error: evaluation.correct
@@ -218,20 +212,6 @@ export const useGameStore = create<GameStoreResult>((set, get) => ({
     });
 
     if (!applied) return false;
-
-    if (solved) {
-      const streak = commitSolvedStreak(dayKey);
-      set((state) => {
-        if (!state.currentGame || state.currentGame.dayKey !== dayKey) return state;
-        if (state.currentGame.playerState.streak === streak) return state;
-        return {
-          currentGame: {
-            ...state.currentGame,
-            playerState: { ...state.currentGame.playerState, streak },
-          },
-        };
-      });
-    }
 
     const latest = get().currentGame;
     if (latest) persistGame(latest);
