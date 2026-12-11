@@ -14,6 +14,19 @@ describe("useGameStore", () => {
     vi.setSystemTime(new Date("2026-10-23T15:00:00Z"));
   });
 
+  it("keeps a newer tab's solved day when an older round finishes late", async () => {
+    await useGameStore.getState().refreshGame();
+    const answer = useGameStore.getState().currentGame?.puzzle.answer ?? "";
+    vi.setSystemTime(new Date("2026-10-24T01:00:00Z"));
+    const newer = { lastSolvedDay: "2026-10-24", streakDays: 1 };
+    writeStreak(localStorage, newer);
+
+    await useGameStore.getState().submitGuess(answer);
+
+    expect(useGameStore.getState().currentGame?.playerState.completed).toBe(true);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.streak) ?? "null")).toEqual(newer);
+  });
+
   it("keeps guesses after a refresh and rejects another round after a solve", async () => {
     await useGameStore.getState().refreshGame();
     const answer = useGameStore.getState().currentGame?.puzzle.answer;
