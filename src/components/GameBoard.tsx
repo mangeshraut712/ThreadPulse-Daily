@@ -5,11 +5,14 @@ import { normalizeGuess } from "../core/safety";
 
 const MAX_GUESSES = 6;
 
+// Only an explicit false rejects a submission. Synchronous callbacks may return void.
+type SubmitClue = (clue: string) => boolean | Promise<boolean | void> | void;
+
 interface GameBoardProps {
   gameState: DailyGameState;
   onGuessSubmit: (guess: string) => void;
   onHintUnlock: () => void;
-  onClueSubmit: (clue: string) => boolean | Promise<boolean | void> | void;
+  onClueSubmit: SubmitClue;
   onClueVote?: (clueId: string, direction: "up" | "down") => void;
   onGameMakerAnimation?: (type: AnimationType) => void;
 }
@@ -235,19 +238,26 @@ function ClueList({
 function ClueComposer({
   onClueSubmit,
 }: {
-  onClueSubmit: (clue: string) => boolean | Promise<boolean | void> | void;
+  onClueSubmit: SubmitClue;
 }) {
   const [clueInput, setClueInput] = useState("");
   const [showClueSection, setShowClueSection] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const clueHintId = useId();
 
   const handleClueSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const text = clueInput.trim();
     if (text.length < 8) return;
-    const accepted = await onClueSubmit(text);
-    if (accepted === false) return;
-    setClueInput("");
+    setSubmitFailed(false);
+    try {
+      const accepted = await onClueSubmit(text);
+      if (accepted !== false) {
+        setClueInput((current) => current.trim() === text ? "" : current);
+      }
+    } catch {
+      setSubmitFailed(true);
+    }
   };
 
   if (!showClueSection) {
@@ -282,6 +292,7 @@ function ClueComposer({
           Submit clue
         </button>
       </form>
+      {submitFailed && <p role="alert">Could not submit your clue. Please try again.</p>}
       <p id={clueHintId} className="field-hint">
         8 to 180 characters. Don&apos;t include the answer or links.
       </p>

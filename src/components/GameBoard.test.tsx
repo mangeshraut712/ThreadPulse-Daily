@@ -115,9 +115,11 @@ describe("GameBoard", () => {
     expect(onClueVote).toHaveBeenCalledWith("clue-1", "up");
   });
 
-  it("keeps a clue in the field when submission is rejected", async () => {
+  it.each(["refused", "failed"])("keeps a clue when submission is %s", async (result) => {
     const user = userEvent.setup();
-    const onClueSubmit = vi.fn().mockResolvedValue(false);
+    const onClueSubmit = result === "failed"
+      ? vi.fn().mockRejectedValue(new Error("offline"))
+      : vi.fn().mockResolvedValue(false);
     render(
       <GameBoard
         gameState={gameState()}
@@ -132,6 +134,7 @@ describe("GameBoard", () => {
     await user.type(screen.getByLabelText("Community clue"), clue);
     await user.click(screen.getByRole("button", { name: "Submit clue" }));
 
+    if (result === "failed") expect(await screen.findByRole("alert")).toHaveTextContent(/try again/i);
     expect(onClueSubmit).toHaveBeenCalledWith(clue);
     expect(screen.getByLabelText("Community clue")).toHaveValue(clue);
   });
