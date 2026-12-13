@@ -57,7 +57,7 @@ describe("ResultModal", () => {
     open.mockRestore();
   });
 
-  it("keeps Shift+Tab inside the dialog when it opens", async () => {
+  it("keeps Tab and Shift+Tab inside the dialog when it opens", async () => {
     const user = userEvent.setup();
     render(
       <>
@@ -68,6 +68,9 @@ describe("ResultModal", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Brilliant!" });
     expect(dialog).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Share on Reddit" })).toHaveFocus();
+    dialog.focus();
     await user.keyboard("{Shift>}{Tab}{/Shift}");
     expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
   });
