@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { puzzleBank } from "../data/puzzleBank";
@@ -72,8 +73,9 @@ describe("guesses and scores", () => {
   });
 
   it("matches the integer scoring formula documented for the engine", () => {
-    const doc = readFileSync("docs/ARCHITECTURE.md", "utf8");
-    const formula = doc.slice(doc.indexOf("## Scoring Formula"), doc.indexOf("## Daily Puzzle Selection"));
+    const doc = readFileSync(resolve(import.meta.dirname, "../../docs/ARCHITECTURE.md"), "utf8");
+    const formula = doc.split(/^## /m).find((section) => section.startsWith("Scoring Formula\n"));
+    expect(formula).toBeDefined();
     expect(formula).toMatch(/floor\(timeSeconds \/ 6\)/);
     expect(formula).toMatch(/floor\(streakDays \/ 2\)/);
     expect(formula).not.toMatch(/timePenalty \/ 6/);

@@ -60,13 +60,12 @@ CSS-based animation system with GameMaker-compatible hooks for celebration, succ
 ## Scoring Formula
 
 ```
-score = clamp(
+score = max(
+  5,
   100
     - max(0, hintsUsed - 1) * 15
     - min(35, floor(timeSeconds / 6))
-    + min(25, floor(streakDays / 2)),
-  5,
-  125
+    + min(25, floor(streakDays / 2))
 )
 ```
 
