@@ -38,7 +38,7 @@ function mulberry32(seed) {
 }
 
 // Load puzzle bank data directly from the TS source (parse as text)
-const puzzleBankSrc = fs.readFileSync('./src/data/puzzleBank.ts', 'utf8');
+const puzzleBankSrc = fs.readFileSync(path.resolve(import.meta.dirname, '../src/data/puzzleBank.ts'), 'utf8');
 const puzzleMatches = [...puzzleBankSrc.matchAll(/\{\s*id:\s*"([^"]+)"[^}]*answer:\s*"([^"]+)"[^}]*category:\s*"([^"]+)"[^}]*title:\s*"([^"]+)"/gs)];
 const puzzleBank = puzzleMatches.map(m => ({
     id: m[1], answer: m[2], category: m[3], title: m[4],
