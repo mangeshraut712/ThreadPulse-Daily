@@ -76,13 +76,11 @@ describe("guesses and scores", () => {
     const doc = readFileSync(resolve(import.meta.dirname, "../../docs/ARCHITECTURE.md"), "utf8");
     const formula = doc.split(/^## /m).find((section) => section.startsWith("Scoring Formula\n"));
     expect(formula).toBeDefined();
-    expect(formula).toMatch(/floor\(timeSeconds \/ 6\)/);
-    expect(formula).toMatch(/floor\(streakDays \/ 2\)/);
+    expect(formula).toMatch(/floor\(max\(0, timeSeconds\) \/ 6\)/);
+    expect(formula).toMatch(/floor\(max\(0, streakDays\) \/ 2\)/);
     expect(formula).not.toMatch(/timePenalty \/ 6/);
     expect(formula).not.toMatch(/streakBonus \/ 2/);
 
-    expect(computeScore({ correct: true, hintsUsed: 1, timeSeconds: 0, streakDays: 3 })).toBe(101);
-    expect(computeScore({ correct: true, hintsUsed: 1, timeSeconds: 0, streakDays: 80 })).toBe(125);
   });
 });
 

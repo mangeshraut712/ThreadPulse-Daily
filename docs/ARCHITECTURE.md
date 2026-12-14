@@ -64,8 +64,8 @@ score = max(
   5,
   100
     - max(0, hintsUsed - 1) * 15
-    - min(35, floor(timeSeconds / 6))
-    + min(25, floor(streakDays / 2))
+    - min(35, floor(max(0, timeSeconds) / 6))
+    + min(25, floor(max(0, streakDays) / 2))
 )
 ```
 
