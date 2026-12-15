@@ -114,4 +114,28 @@ describe("GameBoard", () => {
     await user.click(screen.getByRole("button", { name: "Upvote clue by neighbor" }));
     expect(onClueVote).toHaveBeenCalledWith("clue-1", "up");
   });
+
+  it.each(["refused", "failed"])("keeps a clue when submission is %s", async (result) => {
+    const user = userEvent.setup();
+    const onClueSubmit = result === "failed"
+      ? vi.fn().mockRejectedValue(new Error("offline"))
+      : vi.fn().mockResolvedValue(false);
+    render(
+      <GameBoard
+        gameState={gameState()}
+        onGuessSubmit={vi.fn()}
+        onHintUnlock={vi.fn()}
+        onClueSubmit={onClueSubmit}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Contribute a clue" }));
+    const clue = "the answer is karma today";
+    await user.type(screen.getByLabelText("Community clue"), clue);
+    await user.click(screen.getByRole("button", { name: "Submit clue" }));
+
+    if (result === "failed") expect(await screen.findByRole("alert")).toHaveTextContent(/try again/i);
+    expect(onClueSubmit).toHaveBeenCalledWith(clue);
+    expect(screen.getByLabelText("Community clue")).toHaveValue(clue);
+  });
 });

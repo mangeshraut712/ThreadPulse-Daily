@@ -234,7 +234,7 @@ function App() {
           gameState={currentGame}
           onGuessSubmit={(guess) => void handleGuessSubmit(guess)}
           onHintUnlock={() => void unlockHint()}
-          onClueSubmit={(clue) => void submitClue(clue)}
+          onClueSubmit={(clue) => submitClue(clue)}
           onClueVote={voteClue}
           onGameMakerAnimation={handleGameMakerAnimation}
         />
