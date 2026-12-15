@@ -149,6 +149,33 @@ describe("GameBoard", () => {
     expect(onClueVote).toHaveBeenCalledWith("clue-1", "up");
   });
 
+  it("does not claim the previous hint is locked when it is already open", () => {
+    const state = gameState();
+    state.playerState.completed = true;
+    state.playerState.hintsUnlocked = 1;
+    state.playerState.guesses = [
+      {
+        text: "karma",
+        timestamp: new Date("2026-10-23T00:10:00Z"),
+        hintsUsed: 1,
+        correct: true,
+      },
+    ];
+
+    render(
+      <GameBoard
+        gameState={state}
+        onGuessSubmit={vi.fn()}
+        onHintUnlock={vi.fn()}
+        onClueSubmit={vi.fn()}
+      />
+    );
+
+    const hints = document.querySelectorAll(".hint-item");
+    expect(hints[1]?.textContent).not.toMatch(/unlock the previous hint first/i);
+    expect(hints[2]?.textContent).toMatch(/unlock the previous hint first/i);
+  });
+
   it.each(["refused", "failed"])("keeps a clue when submission is %s", async (result) => {
     const user = userEvent.setup();
     const onClueSubmit = result === "failed"
