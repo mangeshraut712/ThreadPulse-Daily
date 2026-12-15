@@ -3,7 +3,8 @@ export const MIN_CLUE_LENGTH = 8;
 export const MAX_CLUE_LENGTH = 180;
 export const MAX_GUESS_LENGTH = 32;
 
-const BLOCKED_CLUE = /(?:https?:\/\/|javascript:|data:|discord\.gg|t\.me\/)/i;
+// A data: URI is data:<type>/<subtype>, data:;base64,... or data:,...; prose such as "check the data: it spiked" is fine.
+export const BLOCKED_CLUE = /(?:https?:\/\/|\bjavascript:|\bdata:(?:[a-z]+\/[a-z0-9.+-]+|[;,])|discord\.gg|t\.me\/)/i;
 
 export interface ClueValidation {
   valid: boolean;
@@ -66,6 +67,7 @@ export function clueContainsAnswer(clue: string, answer: string): boolean {
   const answerWords = answer.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   if (answerWords.length === 0) return false;
   const clueWords = clue.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (answerWords.length > 1 && clueWords.includes(answerWords.join(""))) return true;
   for (let index = 0; index <= clueWords.length - answerWords.length; index += 1) {
     const matches = answerWords.every((word, offset) => clueWords[index + offset] === word);
     if (matches) return true;
