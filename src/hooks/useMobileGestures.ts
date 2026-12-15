@@ -664,7 +664,7 @@ export function useMobileOptimization() {
           battery.addEventListener('dischargingtimechange', () => {
             setIsLowPowerMode(battery.dischargingTime < 300);
           });
-        } catch (error) {
+        } catch {
           console.warn('Battery API not available');
         }
       }
