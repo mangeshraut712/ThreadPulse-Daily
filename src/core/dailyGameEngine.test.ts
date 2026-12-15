@@ -72,6 +72,22 @@ describe("guesses and scores", () => {
 });
 
 describe("community clues", () => {
+  it("allows prose that merely contains 'data:' but still blocks data and javascript URIs", () => {
+    expect(validateCommunityClue("Check the data: upvotes spike at noon").valid).toBe(true);
+    expect(validateCommunityClue("metadata: updated daily by mods").valid).toBe(true);
+    expect(validateCommunityClue("see data:image/png;base64,AAAA here").valid).toBe(false);
+  });
+
+  it("uses the same rule for the host-side validateClueText so accepted clues are not dropped on submit", () => {
+    expect(validateClueText("Check the data: upvotes spike at noon").valid).toBe(true);
+    expect(validateClueText("metadata: updated daily by mods").valid).toBe(true);
+    expect(validateClueText("see data:image/png;base64,AAAA here").valid).toBe(false);
+    expect(validateClueText("javascript:alert(1) is not a clue").valid).toBe(false);
+    expect(validateClueText("see data:,Hello%20World here").valid).toBe(false);
+    expect(validateClueText("see data:;base64,SGVsbG8= here").valid).toBe(false);
+    expect(validateCommunityClue("click javascript:alert(1) now").valid).toBe(false);
+  });
+
   it("rejects links, markup, and the answer without blocking unrelated words", () => {
     expect(validateCommunityClue("both sides argued well").valid).toBe(true);
     expect(validateCommunityClue("both sides argued well", { forbiddenWords: ["bot"] }).valid).toBe(true);
