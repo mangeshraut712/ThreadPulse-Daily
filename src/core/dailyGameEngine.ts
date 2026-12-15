@@ -1,8 +1,7 @@
 import { puzzleBank } from "../data/puzzleBank";
 import { CommunityClue, Puzzle } from "../types";
-import { clueContainsAnswer, normalizeGuess, sanitizePlainText } from "./safety";
+import { BLOCKED_CLUE, clueContainsAnswer, normalizeGuess, sanitizePlainText } from "./safety";
 
-const BLOCKED_CLUE_PATTERN = /(?:https?:\/\/|javascript:|data:|discord\.gg|t\.me\/)/i;
 
 export interface DailyResult {
     dayKey: string;
@@ -146,7 +145,7 @@ export function validateCommunityClue(text: string, options: CommunityClueOption
         return { valid: false, reason: "Clue cannot contain HTML." };
     }
 
-    if (BLOCKED_CLUE_PATTERN.test(raw)) {
+    if (BLOCKED_CLUE.test(raw)) {
         return { valid: false, reason: "Links are not allowed in clues." };
     }
 

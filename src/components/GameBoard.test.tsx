@@ -64,6 +64,28 @@ describe("GameBoard", () => {
     expect(screen.queryByText(/karma/i)).not.toBeInTheDocument();
   });
 
+  it("focuses the clue field when the composer opens from the keyboard", async () => {
+    const user = userEvent.setup();
+    const onClueSubmit = vi.fn();
+    render(
+      <GameBoard
+        gameState={gameState()}
+        onGuessSubmit={vi.fn()}
+        onHintUnlock={vi.fn()}
+        onClueSubmit={onClueSubmit}
+      />
+    );
+
+    expect(screen.getByLabelText("Your guess")).toHaveFocus();
+    screen.getByRole("button", { name: "Contribute a clue" }).focus();
+    await user.keyboard("{Enter}");
+
+    const input = screen.getByRole("textbox", { name: "Community clue" });
+    expect(input).toHaveFocus();
+    await user.keyboard("Local test clue{Enter}");
+    expect(onClueSubmit).toHaveBeenCalledExactlyOnceWith("Local test clue");
+  });
+
   it("announces a duplicate guess and unlocks the next hint from the keyboard", async () => {
     const user = userEvent.setup();
     const onGuessSubmit = vi.fn();
@@ -96,6 +118,18 @@ describe("GameBoard", () => {
     unlock.focus();
     await user.keyboard("{Enter}");
     expect(onHintUnlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the signed total of a downvoted clue", () => {
+    const saved = gameState();
+    saved.communityClues[0].upvotes = -1;
+    saved.viewerVotes = { "clue-1": "down" };
+    render(
+      <GameBoard gameState={saved} onGuessSubmit={vi.fn()} onHintUnlock={vi.fn()} onClueSubmit={vi.fn()} />
+    );
+
+    expect(screen.getByText("-1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Downvote clue by neighbor" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("votes on a clue with a pressed state", async () => {
@@ -140,5 +174,29 @@ describe("GameBoard", () => {
     const hints = document.querySelectorAll(".hint-item");
     expect(hints[1]?.textContent).not.toMatch(/unlock the previous hint first/i);
     expect(hints[2]?.textContent).toMatch(/unlock the previous hint first/i);
+  });
+
+  it.each(["refused", "failed"])("keeps a clue when submission is %s", async (result) => {
+    const user = userEvent.setup();
+    const onClueSubmit = result === "failed"
+      ? vi.fn().mockRejectedValue(new Error("offline"))
+      : vi.fn().mockResolvedValue(false);
+    render(
+      <GameBoard
+        gameState={gameState()}
+        onGuessSubmit={vi.fn()}
+        onHintUnlock={vi.fn()}
+        onClueSubmit={onClueSubmit}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Contribute a clue" }));
+    const clue = "the answer is karma today";
+    await user.type(screen.getByLabelText("Community clue"), clue);
+    await user.click(screen.getByRole("button", { name: "Submit clue" }));
+
+    if (result === "failed") expect(await screen.findByRole("alert")).toHaveTextContent(/try again/i);
+    expect(onClueSubmit).toHaveBeenCalledWith(clue);
+    expect(screen.getByLabelText("Community clue")).toHaveValue(clue);
   });
 });

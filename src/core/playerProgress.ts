@@ -24,8 +24,11 @@ export interface KeyValueStorage {
 export type VoteDirection = "up" | "down";
 
 export function browserStorage(): KeyValueStorage | null {
-  if (typeof localStorage === "undefined") return null;
-  return localStorage;
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
 }
 
 export function toUtcDayKey(inputDate = new Date()): string {
@@ -92,7 +95,12 @@ function readJson(storage: KeyValueStorage, key: string): unknown {
 }
 
 function writeJson(storage: KeyValueStorage, key: string, value: unknown): void {
-  storage.setItem(key, JSON.stringify(value));
+  const serialized = JSON.stringify(value);
+  try {
+    storage.setItem(key, serialized);
+  } catch {
+    // Keep the current round playable when browser persistence is unavailable.
+  }
 }
 
 function pruneDayMap(value: Record<string, unknown>): Record<string, unknown> {

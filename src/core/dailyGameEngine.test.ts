@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { puzzleBank } from "../data/puzzleBank";
 import {
@@ -69,9 +71,36 @@ describe("guesses and scores", () => {
     expect(computeScore({ correct: true, hintsUsed: 1, timeSeconds: 0, streakDays: 80 })).toBe(125);
     expect(computeScore({ correct: true, hintsUsed: 100, timeSeconds: Number.NaN, streakDays: Number.NaN })).toBe(5);
   });
+
+  it("matches the integer scoring formula documented for the engine", () => {
+    const doc = readFileSync(resolve(import.meta.dirname, "../../docs/ARCHITECTURE.md"), "utf8");
+    const formula = doc.split(/^## /m).find((section) => section.startsWith("Scoring Formula\n"));
+    expect(formula).toBeDefined();
+    expect(formula).toMatch(/floor\(max\(0, timeSeconds\) \/ 6\)/);
+    expect(formula).toMatch(/floor\(max\(0, streakDays\) \/ 2\)/);
+    expect(formula).not.toMatch(/timePenalty \/ 6/);
+    expect(formula).not.toMatch(/streakBonus \/ 2/);
+
+  });
 });
 
 describe("community clues", () => {
+  it("allows prose that merely contains 'data:' but still blocks data and javascript URIs", () => {
+    expect(validateCommunityClue("Check the data: upvotes spike at noon").valid).toBe(true);
+    expect(validateCommunityClue("metadata: updated daily by mods").valid).toBe(true);
+    expect(validateCommunityClue("see data:image/png;base64,AAAA here").valid).toBe(false);
+  });
+
+  it("uses the same rule for the host-side validateClueText so accepted clues are not dropped on submit", () => {
+    expect(validateClueText("Check the data: upvotes spike at noon").valid).toBe(true);
+    expect(validateClueText("metadata: updated daily by mods").valid).toBe(true);
+    expect(validateClueText("see data:image/png;base64,AAAA here").valid).toBe(false);
+    expect(validateClueText("javascript:alert(1) is not a clue").valid).toBe(false);
+    expect(validateClueText("see data:,Hello%20World here").valid).toBe(false);
+    expect(validateClueText("see data:;base64,SGVsbG8= here").valid).toBe(false);
+    expect(validateCommunityClue("click javascript:alert(1) now").valid).toBe(false);
+  });
+
   it("rejects links, markup, and the answer without blocking unrelated words", () => {
     expect(validateCommunityClue("both sides argued well").valid).toBe(true);
     expect(validateCommunityClue("both sides argued well", { forbiddenWords: ["bot"] }).valid).toBe(true);
@@ -82,6 +111,12 @@ describe("community clues", () => {
     expect(validateCommunityClue("tiny").valid).toBe(false);
     expect(clueContainsAnswer("A.M.A. thread energy", "ama")).toBe(false);
     expect(clueContainsAnswer("join the ama thread", "ama")).toBe(true);
+  });
+
+  it("rejects a multi-word answer written as one joined word", () => {
+    expect(evaluateGuess({ guess: "rabbithole", answer: "rabbit hole" }).correct).toBe(true);
+    expect(clueContainsAnswer("pure rabbithole material", "rabbit hole")).toBe(true);
+    expect(validateCommunityClue("pure rabbithole material", { forbiddenWords: ["rabbit hole"] }).valid).toBe(false);
   });
 
   it("ranks higher voted clues first and drops answer leaks", () => {
