@@ -17,7 +17,8 @@
     "balance": "node scripts/balance-check.mjs",
     "check:submission": "node scripts/submission-check.mjs",
     "verify:final": "node scripts/final-verify.mjs",
-    "qa": "npm run typecheck && npm run lint && npm run test && npm run test:self && npm run balance && npm run check:submission && npm run verify:final"
+    "qa": "npm run typecheck && npm run lint && npm run test && npm run test:self && npm run balance && npm run check:submission && npm run verify:final",
+    "check:devvit": "node scripts/check-devvit.mjs"
   },
   "dependencies": {
     "@devvit/public-api": "^0.10.21",
@@ -61,9 +62,9 @@
   },
   "overrides": {
     "protobufjs": "7.6.6",
-    "minimatch": "11.0.4",
+    "minimatch": "11.0.13",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.13"
     }
   },
   "engines": {

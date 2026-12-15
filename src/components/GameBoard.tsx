@@ -5,11 +5,14 @@ import { normalizeGuess } from "../core/safety";
 
 const MAX_GUESSES = 6;
 
+// Only an explicit false rejects a submission. Synchronous callbacks may return void.
+type SubmitClue = (clue: string) => boolean | Promise<boolean | void> | void;
+
 interface GameBoardProps {
   gameState: DailyGameState;
   onGuessSubmit: (guess: string) => void;
   onHintUnlock: () => void;
-  onClueSubmit: (clue: string) => void;
+  onClueSubmit: SubmitClue;
   onClueVote?: (clueId: string, direction: "up" | "down") => void;
   onGameMakerAnimation?: (type: AnimationType) => void;
 }
@@ -210,7 +213,7 @@ function ClueList({
               >
                 ▲
               </button>
-              <span className="clue-vote-count">{Math.max(0, clue.upvotes)}</span>
+              <span className="clue-vote-count">{clue.upvotes}</span>
               <button
                 className="clue-vote-btn"
                 aria-label={`Downvote clue by ${authorLabel}`}
@@ -232,16 +235,29 @@ function ClueList({
   );
 }
 
-function ClueComposer({ onClueSubmit }: { onClueSubmit: (clue: string) => void }) {
+function ClueComposer({
+  onClueSubmit,
+}: {
+  onClueSubmit: SubmitClue;
+}) {
   const [clueInput, setClueInput] = useState("");
   const [showClueSection, setShowClueSection] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const clueHintId = useId();
 
-  const handleClueSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleClueSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (clueInput.trim().length < 8) return;
-    onClueSubmit(clueInput.trim());
-    setClueInput("");
+    const text = clueInput.trim();
+    if (text.length < 8) return;
+    setSubmitFailed(false);
+    try {
+      const accepted = await onClueSubmit(text);
+      if (accepted !== false) {
+        setClueInput((current) => current.trim() === text ? "" : current);
+      }
+    } catch {
+      setSubmitFailed(true);
+    }
   };
 
   if (!showClueSection) {
@@ -269,6 +285,7 @@ function ClueComposer({ onClueSubmit }: { onClueSubmit: (clue: string) => void }
           placeholder="Write a helpful clue (8-180 chars)"
           maxLength={180}
           minLength={8}
+          autoFocus
           id="clue-input"
           aria-describedby={clueHintId}
         />
@@ -276,6 +293,7 @@ function ClueComposer({ onClueSubmit }: { onClueSubmit: (clue: string) => void }
           Submit clue
         </button>
       </form>
+      {submitFailed && <p role="alert">Could not submit your clue. Please try again.</p>}
       <p id={clueHintId} className="field-hint">
         8 to 180 characters. Don&apos;t include the answer or links.
       </p>
