@@ -50,6 +50,7 @@ function App() {
   const prevCompletedRef = useRef(false);
   const reportedDayRef = useRef<string | null>(null);
   const resultTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const initializeGameMaker = gameMaker.initialize;
 
@@ -128,6 +129,7 @@ function App() {
 
   useEffect(() => () => {
     if (resultTimerRef.current !== null) window.clearTimeout(resultTimerRef.current);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
   }, []);
 
   const handleGuessSubmit = useCallback(
@@ -143,17 +145,17 @@ function App() {
   }, []);
 
   const handleShare = useCallback((platform: "clipboard" | "clipboard-error" | "reddit" | "twitter") => {
-    if (platform === "clipboard") {
-      setCopyError(false);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-      return;
-    }
-    if (platform === "clipboard-error") {
+    if (platform !== "clipboard" && platform !== "clipboard-error") return;
+
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    const succeeded = platform === "clipboard";
+    setCopied(succeeded);
+    setCopyError(!succeeded);
+    copyTimerRef.current = window.setTimeout(() => {
       setCopied(false);
-      setCopyError(true);
-      window.setTimeout(() => setCopyError(false), 2500);
-    }
+      setCopyError(false);
+      copyTimerRef.current = null;
+    }, succeeded ? 2000 : 2500);
   }, []);
 
   if (isLoading || !currentGame) {
