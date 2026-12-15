@@ -285,6 +285,7 @@ function ClueComposer({
           placeholder="Write a helpful clue (8-180 chars)"
           maxLength={180}
           minLength={8}
+          autoFocus
           id="clue-input"
           aria-describedby={clueHintId}
         />

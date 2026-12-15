@@ -64,6 +64,28 @@ describe("GameBoard", () => {
     expect(screen.queryByText(/karma/i)).not.toBeInTheDocument();
   });
 
+  it("focuses the clue field when the composer opens from the keyboard", async () => {
+    const user = userEvent.setup();
+    const onClueSubmit = vi.fn();
+    render(
+      <GameBoard
+        gameState={gameState()}
+        onGuessSubmit={vi.fn()}
+        onHintUnlock={vi.fn()}
+        onClueSubmit={onClueSubmit}
+      />
+    );
+
+    expect(screen.getByLabelText("Your guess")).toHaveFocus();
+    screen.getByRole("button", { name: "Contribute a clue" }).focus();
+    await user.keyboard("{Enter}");
+
+    const input = screen.getByRole("textbox", { name: "Community clue" });
+    expect(input).toHaveFocus();
+    await user.keyboard("Local test clue{Enter}");
+    expect(onClueSubmit).toHaveBeenCalledExactlyOnceWith("Local test clue");
+  });
+
   it("announces a duplicate guess and unlocks the next hint from the keyboard", async () => {
     const user = userEvent.setup();
     const onGuessSubmit = vi.fn();
