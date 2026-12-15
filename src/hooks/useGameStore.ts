@@ -170,7 +170,7 @@ export const useGameStore = create<GameStoreResult>((set, get) => ({
       const startedAt = new Date(game.playerState.timeStarted);
       const elapsed = Number.isNaN(startedAt.getTime())
         ? 0
-        : Math.max(0, Math.round((Date.now() - startedAt.getTime()) / 1000));
+        : Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000));
       const streakDays = evaluation.correct ? commitSolvedStreak(game.dayKey) : game.playerState.streak;
       const nextScore = computeScore({
         correct: evaluation.correct,
