@@ -60,11 +60,19 @@ CSS-based animation system with GameMaker-compatible hooks for celebration, succ
 ## Scoring Formula
 
 ```
-score = 100 - (hintPenalty × 15) - (timePenalty / 6) + (streakBonus / 2)
+score = max(
+  5,
+  100
+    - max(0, hintsUsed - 1) * 15
+    - min(35, floor(max(0, timeSeconds) / 6))
+    + min(25, floor(max(0, streakDays) / 2))
+)
 ```
 
-- Minimum score: 5
-- Maximum score: ~125 (perfect solve with long streak)
+An unsolved puzzle scores 0. `floor` drops the remainder, so 3 streak days add 1 point and 5.6 seconds add none.
+
+- Minimum solved score: 5
+- Maximum score: 125 (no hint or time penalty, streak bonus capped)
 
 ## Daily Puzzle Selection
 
