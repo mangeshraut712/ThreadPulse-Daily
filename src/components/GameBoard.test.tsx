@@ -98,6 +98,18 @@ describe("GameBoard", () => {
     expect(onHintUnlock).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the signed total of a downvoted clue", () => {
+    const saved = gameState();
+    saved.communityClues[0].upvotes = -1;
+    saved.viewerVotes = { "clue-1": "down" };
+    render(
+      <GameBoard gameState={saved} onGuessSubmit={vi.fn()} onHintUnlock={vi.fn()} onClueSubmit={vi.fn()} />
+    );
+
+    expect(screen.getByText("-1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Downvote clue by neighbor" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("votes on a clue with a pressed state", async () => {
     const user = userEvent.setup();
     const onClueVote = vi.fn();
