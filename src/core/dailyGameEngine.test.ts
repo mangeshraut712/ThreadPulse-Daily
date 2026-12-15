@@ -84,6 +84,12 @@ describe("community clues", () => {
     expect(clueContainsAnswer("join the ama thread", "ama")).toBe(true);
   });
 
+  it("rejects a multi-word answer written as one joined word", () => {
+    expect(evaluateGuess({ guess: "rabbithole", answer: "rabbit hole" }).correct).toBe(true);
+    expect(clueContainsAnswer("pure rabbithole material", "rabbit hole")).toBe(true);
+    expect(validateCommunityClue("pure rabbithole material", { forbiddenWords: ["rabbit hole"] }).valid).toBe(false);
+  });
+
   it("ranks higher voted clues first and drops answer leaks", () => {
     const ranked = rankCommunityClues(
       [
