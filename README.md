@@ -225,6 +225,11 @@ npm run build:devvit
 npm run qa
 ```
 
+The npm build and tests use the checked-in JavaScript adapter in
+`packages/wasm/pkg`. Rebuilding the optional Rust engine requires a Rust
+toolchain and a separately installed `wasm-pack` from its official
+[installation guide](https://rustwasm.github.io/wasm-pack/installer/).
+
 ---
 
 ## 🏗 Architecture Decisions
