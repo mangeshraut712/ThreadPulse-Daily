@@ -4,6 +4,12 @@ A **Wordle-style daily word puzzle** for Reddit: guess a Reddit-themed word, unl
 
 > Reddit Daily Games Hackathon 2026 · Play → Guess → Share → Community Clues → Repeat.
 
+[Open the website](https://mangeshraut712.github.io/ThreadPulse-Daily/)
+
+Try a guess and inspect the next hint. The standalone game and the Reddit integration have separate entry points.
+
+[Game source](src) · [Reddit app](apps/devvit) · [Architecture](docs/ARCHITECTURE.md)
+
 ## Screenshots
 
 Framed captures of the live app (current UI).
