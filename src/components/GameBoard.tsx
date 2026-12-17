@@ -5,6 +5,29 @@ import { normalizeGuess } from "../core/safety";
 
 const MAX_GUESSES = 6;
 
+// A small trail map doubles as the hint counter for the current puzzle.
+function HintTrail({ unlocked }: { unlocked: number }) {
+  return (
+    <svg className="hint-trail" viewBox="0 0 320 156" aria-hidden="true">
+      <circle cx="220" cy="65" r="54" fill="#fa915c" />
+      <path fill="#c2d8b0" d="M0 119 70 48l32 33 42-49 56 61 40-32 80 59v36H0Z" />
+      <path fill="#fff4d4" d="m120 60 24-28 27 29-19-9-8 9-6-9Z" />
+      <path fill="#598f72" d="m0 81 65 21 32-21 56 32 74-43 93 39v47H0Z" />
+      <path fill="#174e41" d="m0 112 63 23 34-15 47 8 52-30 38 4 53-23 33 8v69H0Z" />
+      <path stroke="#fff4cf" strokeWidth="3" fill="none" strokeDasharray="6 5"
+        d="M30 156Q22 144 65 134T138 109Q143 96 184 96T249 78" />
+      <path d="M249 78V28" stroke="#153a33" strokeWidth="3" />
+      <path d="M250 28l34 9-34 10Z" fill="#a33320" />
+      {[[65,134],[138,109],[249,78]].map(([cx,cy],i) => (
+        <g key={cx} transform={`translate(${cx} ${cy})`}>
+          <circle r="12" fill={i < unlocked ? "#a33320" : "#fff4cf"} stroke="#fff4cf" strokeWidth="2" />
+          <text textAnchor="middle" y="5" fontWeight="700" fontSize="14" fill={i < unlocked ? "white" : "#17382e"}>{i + 1}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 // Only an explicit false rejects a submission. Synchronous callbacks may return void.
 type SubmitClue = (clue: string) => boolean | Promise<boolean | void> | void;
 
@@ -117,7 +140,7 @@ function GuessPanel({
     <div className="card">
       <div className="card-header">
         <h3 className="card-title">Your Guesses</h3>
-        <div className="guess-slots" aria-label={`${guessesLeft} guesses remaining`}>
+        <div className="guess-slots" role="img" aria-label={`${guessesLeft} guesses remaining`}>
           {Array.from({ length: MAX_GUESSES }, (_, index) => {
             const previous = gameState.playerState.guesses[index];
             let className = "guess-slot";
@@ -358,14 +381,17 @@ export function GameBoard({
       )}
 
       <div className="card puzzle-card">
-        <div className="card-header">
+        <div className="card-header trail-header">
           <div>
             <div className="puzzle-number">
               Puzzle #{gameState.puzzle.id.replace("p", "")} · {gameState.dayKey}
             </div>
             <h2 className="puzzle-title">{gameState.puzzle.title}</h2>
+            <p className="trail-progress">
+              {gameState.puzzle.category} · {visibleCount} of {gameState.puzzle.hints.length} hints open
+            </p>
           </div>
-          <span className="card-badge badge-category">{gameState.puzzle.category}</span>
+          <HintTrail unlocked={visibleCount} />
         </div>
         <HintList
           hints={gameState.puzzle.hints}

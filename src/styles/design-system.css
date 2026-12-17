@@ -1402,3 +1402,54 @@ body {
 @media (prefers-color-scheme: dark) {
   :root { --reddit-blue: #92d6be; }
 }
+
+/* The illustrated puzzle and its answer form share a single paper edge. */
+.header-inner, .app-main { max-width: 920px; }
+.game-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.puzzle-card { border: 1px solid var(--border-medium); padding-top: 0; }
+.trail-header {
+  margin: 0 calc(-1 * var(--sp-6)) 20px;
+  padding: 0 var(--sp-6);
+  color: #163b31;
+  background: #f9eaca;
+  border-bottom: 1px solid #c8ba98;
+  gap: 10px;
+}
+.trail-header > div { padding: 22px 0; min-width: 0; }
+.trail-header .puzzle-title {
+  color: inherit;
+  font-size: clamp(32px, 4.6vw, 50px);
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.trail-header .puzzle-number { color: #73412c; font-size: .8rem; }
+.trail-progress { font-size: .88rem; font-weight: 600; }
+.hint-trail { width: 40%; align-self: flex-end; flex: none; margin-right: calc(-1 * var(--sp-6)); }
+.hints-list { gap: 8px; }
+.hint-item { border: 0; align-items: center; padding: 12px; border-radius: 4px; }
+.hint-number { width: 26px; height: 26px; margin: 0; color: var(--surface-0); }
+.hint-locked { background: transparent; border: 1px dashed var(--border-medium); }
+.hint-locked .hint-number { background: var(--surface-1); color: var(--text-secondary); }
+.hint-item:has(.hint-unlock) { padding: 0; color: var(--primary); border-style: solid; }
+.hint-unlock { align-items: center; padding: 12px; font-weight: 600; }
+.hint-unlock:hover { background: var(--surface-1); }
+.guess-slot { width: 13px; height: 13px; border-radius: 3px; border: 1px solid var(--text-tertiary); }
+.card-header { gap: 10px; flex-wrap: wrap; }
+.trail-header { flex-wrap: nowrap; }
+@media (max-width: 640px) {
+  .trail-header { margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); }
+  .hint-trail { width: 36%; margin-right: calc(-1 * var(--sp-4)); }
+  .trail-header .puzzle-title { font-size: clamp(25px, 7vw, 34px); }
+  .trail-header .puzzle-number, .trail-progress { font-size: .72rem; }
+  .trail-header > div { padding: 16px 0; }
+  .guess-slot { width: 10px; height: 10px; }
+}
+@media (prefers-color-scheme: dark) {
+  .hint-item:has(.hint-unlock), .btn-outline, .clue-vote-btn[aria-pressed="true"] {
+    color: #ffb390;
+    border-color: #d39170;
+  }
+  .btn-primary:disabled { background: var(--surface-3); color: var(--text-secondary); opacity: 1; }
+  .trail-header { background: #233e42; color: #fff9e7; border-color: #50726b; }
+  .trail-header .puzzle-number { color: #ffd1a1; }
+}
