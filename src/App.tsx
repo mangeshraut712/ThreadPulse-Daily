@@ -192,7 +192,9 @@ function App() {
       <header className="app-header">
         <div className="header-inner">
           <div className="header-brand">
-            <div className="brand-icon" aria-hidden="true">🧩</div>
+            <div className="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="3">
+              <path d="M3 7h26M3 16h17M3 25h9M23 22l3 3 5-7" />
+            </svg></div>
             <div className="brand-text">
               <h1>ThreadPulse Daily</h1>
               <p>{currentGame.dayKey}</p>
@@ -202,7 +204,7 @@ function App() {
           <div className="header-meta">
             {playing && (
               <div className="timer" role="timer" aria-label={`Time elapsed: ${formatTime(timer)}`}>
-                <span className="timer-icon" aria-hidden="true">⏱</span>
+                <span className="timer-icon" aria-hidden="true">◷</span>
                 <span>{formatTime(timer)}</span>
               </div>
             )}
