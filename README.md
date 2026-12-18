@@ -305,3 +305,5 @@ Devvit serves the committed `apps/devvit/webroot`, so source fixes need a fresh
 `npm run check:devvit` rebuilds it and compares tracked and new files against the
 Git index; CI runs this check to prevent publishing an older game bundle.
 This builds locally and does not upload or publish to Reddit.
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
