@@ -212,8 +212,8 @@ threadpulse-daily/
 ## 🚀 Quick Start
 
 ```bash
-# Install dependencies
-npm install
+# Use Node.js 24.15 or later within 24.x
+npm ci
 
 # Start development server
 npm run dev
@@ -234,7 +234,7 @@ npm run qa
 The npm build and tests use the checked-in JavaScript adapter in
 `packages/wasm/pkg`. Rebuilding the optional Rust engine requires a Rust
 toolchain and a separately installed `wasm-pack` from its official
-[installation guide](https://rustwasm.github.io/wasm-pack/installer/).
+[installation guide](https://github.com/wasm-bindgen/wasm-pack).
 
 ---
 
