@@ -1,3 +1,4 @@
+import { useAIAdaptive } from "../hooks/useAIAdaptive";
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CommunityClue, DailyGameState } from "../types";
 import type { AnimationType } from "../hooks/useGameMaker";
@@ -340,6 +341,7 @@ export function GameBoard({
 }: GameBoardProps) {
   const guessesUsed = gameState.playerState.guesses.length;
   const guessesLeft = Math.max(0, MAX_GUESSES - guessesUsed);
+  const advice = useAIAdaptive(gameState, guessesLeft);
   const isGameOver = gameState.playerState.completed || guessesLeft <= 0;
   const hasSubmittedClue = gameState.communityClues.some((clue) => clue.author === "local-player");
   const visibleCount = useMemo(
@@ -399,6 +401,7 @@ export function GameBoard({
           canUnlockMore={!isGameOver}
           onUnlock={unlockHint}
         />
+        {advice && <p role="status" className="trail-progress">Coach · {advice}</p>}
         <div className="subreddit-tags">
           {gameState.puzzle.subredditTags.map((tag) => (
             <span className="subreddit-tag" key={tag}>{tag}</span>

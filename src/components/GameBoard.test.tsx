@@ -200,3 +200,30 @@ describe("GameBoard", () => {
     expect(screen.getByLabelText("Community clue")).toHaveValue(clue);
   });
 });
+
+it("adapts advice without unlocking hints or carrying misses across levels", () => {
+  const game = gameState();
+  const unlock = vi.fn();
+  const board = () => <GameBoard gameState={game} onGuessSubmit={vi.fn()}
+    onHintUnlock={unlock} onClueSubmit={vi.fn()} />;
+  const { rerender } = render(board());
+  expect(screen.queryByText(/Coach ·/)).toBeNull();
+  const miss = { text: "wrong", correct: false, hintsUsed: 1, timestamp: new Date() };
+  game.playerState.guesses = [miss];
+  rerender(board());
+  expect(screen.getByText(/different meaning/)).toBeInTheDocument();
+  game.playerState.guesses = [miss, { ...miss, text: "again" }];
+  rerender(board());
+  expect(screen.getByText(/Consider hint 2/)).toBeInTheDocument();
+  expect(screen.queryByText("Second hint is locked.")).toBeNull();
+  expect(unlock).not.toHaveBeenCalled();
+  game.playerState.hintsUnlocked = 2;
+  rerender(board());
+  expect(screen.queryByText(/Coach ·/)).toBeNull();
+  game.playerState.guesses = [...game.playerState.guesses, { ...miss, text: "more", hintsUsed: 2 }];
+  rerender(board());
+  expect(screen.getByText(/Consider hint 3/)).toBeInTheDocument();
+  game.playerState.completed = true;
+  rerender(board());
+  expect(screen.queryByText(/Coach ·/)).toBeNull();
+});

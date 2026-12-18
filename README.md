@@ -140,7 +140,7 @@ ThreadPulse Daily runs natively on Reddit via the **Devvit** platform:
 | **Build** | Vite 6.4 with code splitting and treeshaking |
 | **State** | Zustand + localStorage persistence |
 | **Styling** | Custom design system (700+ lines CSS, glassmorphism, dark mode) |
-| **AI** | TensorFlow.js — adaptive difficulty, personalized hints |
+| **AI** | Local Bayesian hint coach. Misses at the current hint level, puzzle difficulty, remaining guesses and streak guide advice. Opening a hint resets the miss count. No automatic unlocks or score changes. |
 | **Animations** | GameMaker-compatible CSS animation system (zero JS overhead) |
 | **Mobile** | Haptic Feedback API, touch gesture detection |
 | **PWA** | Installable, offline-capable, service worker |
@@ -182,7 +182,7 @@ threadpulse-daily/
 │   │   └── puzzleBank.ts          # 35+ Reddit-themed puzzles
 │   ├── hooks/
 │   │   ├── useGameStore.ts        # State management + streak tracking
-│   │   ├── useAIAdaptive.ts       # TensorFlow.js AI features
+│   │   ├── useAIAdaptive.ts       # On-device hint coach
 │   │   ├── useGameMaker.ts        # GameMaker animation system
 │   │   ├── useHapticFeedback.ts   # Mobile haptic patterns
 │   │   └── useMobileGestures.ts   # Touch gesture detection
@@ -269,7 +269,6 @@ npm run qa             # typecheck, lint, unit tests, self-test, balance, submis
 
 - **Reddit** — For the Devvit platform and this hackathon
 - **GameMaker** — For the animation system tools
-- **TensorFlow.js** — For AI/ML capabilities
 - **The Reddit Community** — For inspiring all the puzzle content
 
 ---
