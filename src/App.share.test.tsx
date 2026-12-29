@@ -35,7 +35,9 @@ describe("share clipboard feedback", () => {
       act(() => vi.advanceTimersByTime(1200));
 
       const copy = screen.getByRole("button", { name: "Copy result" });
+      copy.focus();
       await act(async () => { fireEvent.click(copy); });
+      expect(copy).toHaveFocus();
       expect(screen.getByText(message)).toBeInTheDocument();
       act(() => vi.advanceTimersByTime(1000));
 
@@ -46,6 +48,7 @@ describe("share clipboard feedback", () => {
 
       act(() => vi.advanceTimersByTime(999));
       expect(screen.queryByText(message)).not.toBeInTheDocument();
+      expect(copy).toHaveFocus();
     } finally {
       if (descriptor) Object.defineProperty(navigator, "clipboard", descriptor);
       else Reflect.deleteProperty(navigator, "clipboard");

@@ -44,6 +44,7 @@ function App() {
 
   const [showConfetti, setShowConfetti] = useState(false);
   const [showResultModal, setShowResultModal] = useState(false);
+  const closeResultModal = useCallback(() => setShowResultModal(false), []);
   const [timer, setTimer] = useState(0);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -266,7 +267,7 @@ function App() {
       {showResultModal && (
         <ResultModal
           gameState={currentGame}
-          onClose={() => setShowResultModal(false)}
+          onClose={closeResultModal}
           onShare={handleShare}
         />
       )}
